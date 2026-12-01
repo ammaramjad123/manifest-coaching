@@ -149,32 +149,21 @@ export default function TrainingFlyerCarousel({ trainings }) {
           </motion.div>
         </AnimatePresence>
 
-        {/* Arrows */}
-        {flyers.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              aria-label="Previous flyer"
-              className="absolute left-3 top-1/2 -translate-y-1/2 md:top-1/2 w-10 h-10 rounded-full bg-white shadow-lg border border-[#c09050]/25 flex items-center justify-center text-[#c09050] hover:bg-[#c09050] hover:text-white transition-all duration-300 z-10"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label="Next flyer"
-              className="absolute right-3 top-1/2 -translate-y-1/2 md:top-1/2 w-10 h-10 rounded-full bg-white shadow-lg border border-[#c09050]/25 flex items-center justify-center text-[#c09050] hover:bg-[#c09050] hover:text-white transition-all duration-300 z-10"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </>
-        )}
       </div>
 
-      {/* Dots */}
+      {/* Arrows and dots sit below the card, in open space, so they never
+          cover the flyer or the text (on phones the two are stacked). */}
       {flyers.length > 1 && (
-        <div className="flex justify-center gap-2 mt-5">
+        <div className="flex items-center justify-center gap-4 mt-5">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous flyer"
+            className="w-10 h-10 rounded-full bg-white shadow-md border border-[#c09050]/25 flex items-center justify-center text-[#c09050] hover:bg-[#c09050] hover:text-white transition-all duration-300"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2">
           {flyers.map((f, i) => (
             <button
               key={i}
@@ -189,6 +178,15 @@ export default function TrainingFlyerCarousel({ trainings }) {
               }`}
             />
           ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next flyer"
+            className="w-10 h-10 rounded-full bg-white shadow-md border border-[#c09050]/25 flex items-center justify-center text-[#c09050] hover:bg-[#c09050] hover:text-white transition-all duration-300"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       )}
 
