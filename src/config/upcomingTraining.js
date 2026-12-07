@@ -47,7 +47,7 @@ export const upcomingTraining = {
 
       presenter: "The Peace Practice Presents",
       title: "ART — Accelerated Resolution Therapy",
-      flyerImage: "/new/art-flyer.jpg",   // full poster, shown in the flyer carousel
+      flyerImage: "/new/art-flyer-2027-mar.jpg",   // full poster, shown in the flyer carousel
       format: "3-Day Intensive Clinical Training",
       ceu: "20 CEU",
       whoFor: "Licensed mental health professionals including Social Workers, Psychologists, Counselors, Therapists, and more.",
@@ -67,16 +67,16 @@ export const upcomingTraining = {
       dates: [
         {
           active: true,
-          when: "01/05/27 – 01/07/27 · 8:30am–5:00pm (Tue–Thu)",
-          where: "New York City, NY",
+          when: "01/15/27 – 01/17/27 · 8:30am–5:00pm (Fri–Sun)",
+          where: "Acworth, GA",
           cost: "$1,700",
           ctaText: "Reserve Your Spot",
           ctaLink: "https://acceleratedresolutiontherapy.com/reg/icat.php?course=Basic&inst=ayanamckanney",
         },
         {
           active: true,
-          when: "01/15/27 – 01/17/27 · 8:30am–5:00pm (Fri–Sun)",
-          where: "Acworth, GA",
+          when: "03/03/27 – 03/05/27 · 8:30am–5:00pm (Wed–Fri)",
+          where: "New York City, NY",
           cost: "$1,700",
           ctaText: "Reserve Your Spot",
           ctaLink: "https://acceleratedresolutiontherapy.com/reg/icat.php?course=Basic&inst=ayanamckanney",
@@ -107,7 +107,7 @@ export const upcomingTraining = {
 
       presenter: "The Peace Practice Presents",
       title: "SĀF-T — Sensations Awareness Focused Technique",
-      flyerImage: "/new/saft-flyer-2027.jpg",   // full poster, shown in the flyer carousel
+      flyerImage: "/new/saft-flyer-2027-mar.jpg",   // full poster, shown in the flyer carousel
       format: "1-Day Somatic Training",
       ceu: "6 CEU (NYC only) ",
       whoFor: "Open to all! Ideal for Parents, Educators, First Responders, Coaches, and Medical Personnel seeking advanced stress regulation skills.",
@@ -129,7 +129,7 @@ export const upcomingTraining = {
       dates: [
         {
           active: true,
-          when: "01/04/27 · 9:00am–3:00pm (Mon)",
+          when: "03/02/27 · 9:00am–3:00pm (Tue)",
           where: "New York City, NY",
           cost: "$199 · 6 CEU",
           ctaText: "Reserve Your Spot",
