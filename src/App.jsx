@@ -30,6 +30,7 @@ import ManifestMethodPage from './pages/ManifestMethodPage';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import PrivacyPage from './pages/PrivacyPage';
+import FlightLogPage from './pages/FlightLogPage';
 
 function App() {
   return (
@@ -62,6 +63,7 @@ function App() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/flight-log" element={<FlightLogPage />} />
         </Routes>
       </main>
       <Footer />
