@@ -1,68 +1,61 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, CheckCircle, AlertCircle, Lock, ChevronDown, Send } from 'lucide-react';
-import { ENDPOINT, SECTIONS } from '../config/flightLog';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, CheckCircle, AlertCircle, Lock, ChevronDown, Send, Plus, X, Download } from 'lucide-react';
+import FlightPathChart from '../components/FlightPathChart';
+import { downloadChart } from '../components/chartDownload';
+import { ENDPOINT, SERVICES, KINDS, NEEDS_QUESTION, ZOOM, TRI, waypointsForAge } from '../config/flightLog';
 
-const DRAFT_KEY = 'manifest-flight-log-draft';
-const MAX_LEN = 10000;
+const DRAFT_KEY = 'manifest-flight-log-draft-v2';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const inputClass =
   'w-full px-4 py-3 rounded-xl border bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#c09050]/30 transition-colors font-[system-ui]';
+const border = (err) => (err ? 'border-red-400' : 'border-gray-300 focus:border-[#c09050]');
+
+const emptyList = () => ({ items: [], flag: '' });
+const emptyWp = () => ({ tail: emptyList(), storm: emptyList(), needs: '' });
+const newId = () => Math.random().toString(36).slice(2, 9);
 
 function loadDraft() {
   try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? JSON.parse(raw) : null;
+    return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
   } catch {
     return null;
   }
 }
 
+function ErrorText({ children }) {
+  if (!children) return null;
+  return (
+    <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1">
+      <AlertCircle className="w-4 h-4 shrink-0" />
+      {children}
+    </p>
+  );
+}
+
 function WelcomeGuide() {
   const [open, setOpen] = useState(true);
   return (
-    <div className="mb-8 rounded-2xl border border-[#c09050]/25 bg-[#c09050]/5">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left"
-        aria-expanded={open}
-      >
-        <span className="font-bold text-black">How to complete your Flight Navigation Log</span>
+    <div className="mb-6 rounded-2xl border border-[#c09050]/25 bg-[#c09050]/5">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left" aria-expanded={open}>
+        <span className="font-bold text-black">How your Flight Navigation Log works</span>
         <ChevronDown className={`w-5 h-5 text-[#c09050] shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="px-5 pb-5 text-gray-700 text-[15px] leading-relaxed space-y-4 [&_strong]:text-gray-900">
+        <div className="px-5 pb-5 text-gray-700 text-[15px] leading-relaxed space-y-3">
           <p>
-            Your life experiences have helped shape the person you are today. This log is an opportunity to look back at your journey,
-            recognize what has supported you, and identify experiences that may still influence how you navigate life today.
+            Your life is the flight, and I'm your co-pilot. Each stage of your life is a <b>Waypoint</b> on the route, from Departure to
+            where you are today.
           </p>
-          <p>For each stage of your life, from childhood through the present, record the moments that stand out to you:</p>
-          <div className="space-y-3">
-            <div>
-              <p className="font-bold text-gray-900">💨 Tailwinds: the people, experiences and moments that helped you move forward</p>
-              <ul className="list-disc pl-5 mt-1 space-y-1">
-                <li><strong>Supportive connections:</strong> family, friends, mentors, teachers, partners or colleagues who helped you feel safe, understood or valued.</li>
-                <li><strong>Rest and meaningful experiences:</strong> holidays, celebrations, travel, traditions, meaningful firsts, hobbies and restorative time.</li>
-                <li><strong>Growth and milestones:</strong> educational, professional, financial, athletic or creative achievements, personal breakthroughs, spiritual support and steps toward recovery or change.</li>
-              </ul>
-            </div>
-            <div>
-              <p className="font-bold text-gray-900">⛈️ Storm Cells: the challenges that made the journey more difficult</p>
-              <ul className="list-disc pl-5 mt-1 space-y-1">
-                <li><strong>Major stressors:</strong> bullying, discrimination, coercion, workplace conflict, social rejection, community violence, displacement or sudden career disruption.</li>
-                <li><strong>Overload and instability:</strong> financial strain, frequent moves, unstable living or work environments, family conflict, heavy caregiving, or always having to be the responsible one.</li>
-                <li><strong>Major disruptions and losses:</strong> grief, separation, divorce, custody changes, serious illness, hospitalization, violence, abuse, neglect, pregnancy loss, adoption or foster care, addiction, incarceration, abandonment or housing instability.</li>
-              </ul>
-            </div>
-          </div>
           <p>
-            You do not need to write a detailed story. A few words, a brief description, or an approximate age is enough. There are no right
-            or wrong answers, so include what feels important and move at a pace that feels manageable.
+            At each Waypoint you log your <b>💨 Tailwinds</b> (wins, peaks, people and moments that helped you move forward) and your{' '}
+            <b>⛈️ Storm Cells</b> (hurdles, losses and friction that made the journey harder). Each one appears on your flight path: Tailwinds
+            above the line, Storm Cells below it.
           </p>
+          <p>A few words and an approximate age are enough. There are no right or wrong answers.</p>
           <p className="rounded-xl bg-white border border-gray-200 px-4 py-3">
-            ☁️ <strong>A note from your Co-Pilot:</strong> you are not expected to revisit every difficult experience or share details before
-            you feel ready. If a life stage or experience feels too difficult to describe right now, simply write <strong>Cloud Cover</strong>.
-            We can decide together whether and when it is helpful to explore further during coaching.
+            ☁️ <b>A note from your Co-Pilot:</b> you don't need to revisit every difficult experience before you feel ready. If a stage feels
+            too difficult to describe right now, choose <b>Cloud Cover</b>. We can decide together whether and when to explore it.
           </p>
         </div>
       )}
@@ -70,131 +63,239 @@ function WelcomeGuide() {
   );
 }
 
-function Field({ q, value, error, onChange }) {
-  const id = `fl-${q.key}`;
-  const border = error ? 'border-red-400' : 'border-gray-300 focus:border-[#c09050]';
-  let control;
-  if (q.type === 'paragraph') {
-    control = (
-      <textarea id={id} rows={5} maxLength={MAX_LEN} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${border} resize-y min-h-[130px]`} />
-    );
-  } else if (q.type === 'select') {
-    control = (
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${border}`}>
-        <option value="">Choose one</option>
-        {q.options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
-    );
-  } else {
-    control = (
-      <input
-        id={id}
-        type={q.type === 'email' ? 'email' : 'text'}
-        autoComplete={q.autoComplete}
-        maxLength={300}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${inputClass} ${border}`}
-      />
-    );
-  }
+function StrengthPicker({ kind, value, onChange }) {
+  const color = kind === 'tail' ? 'bg-[#c09050] border-[#c09050]' : 'bg-gray-600 border-gray-600';
+  return (
+    <div className="flex items-center gap-1.5" role="radiogroup" aria-label={KINDS[kind].strength}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          onClick={() => onChange(n)}
+          className={`w-8 h-8 rounded-full border text-xs font-bold transition-colors ${n <= value ? `${color} text-white` : 'border-gray-300 text-gray-400 bg-white'}`}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function EntryList({ kind, wp, list, onChange, errors }) {
+  const k = KINDS[kind];
+  const setItems = (items) => onChange({ ...list, items, flag: items.length ? '' : list.flag });
+  const update = (id, patch) => setItems(list.items.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+  const add = () => setItems([...list.items, { id: newId(), age: '', text: '', strength: 3 }]);
+  const remove = (id) => setItems(list.items.filter((it) => it.id !== id));
+  const accent = kind === 'tail' ? 'border-[#c09050]/30 bg-[#fbf5ea]' : 'border-gray-200 bg-gray-50';
+
+  return (
+    <div className={`rounded-2xl border p-4 sm:p-5 ${accent}`}>
+      <h3 className="font-bold text-gray-900 text-lg">
+        {k.emoji} {k.label} <span className="font-normal text-gray-500 text-sm">({k.sub})</span>
+      </h3>
+      <p className="text-sm text-gray-600 mt-1">{k.help}</p>
+
+      <div className="mt-4 space-y-3">
+        {list.items.map((it, idx) => {
+          const e = errors[`${wp.key}.${kind}.${it.id}`] || {};
+          return (
+            <div key={it.id} className="rounded-xl bg-white border border-gray-200 p-3 sm:p-4">
+              <div className="flex items-start gap-2">
+                <div className="w-20 shrink-0">
+                  <label className="block text-xs font-semibold text-gray-600 mb-1" htmlFor={`age-${it.id}`}>Age</label>
+                  <input
+                    id={`age-${it.id}`}
+                    type="number"
+                    inputMode="numeric"
+                    min={wp.from}
+                    max={wp.to}
+                    value={it.age}
+                    placeholder={`${wp.from}`}
+                    onChange={(ev) => update(it.id, { age: ev.target.value === '' ? '' : Number(ev.target.value) })}
+                    className={`${inputClass} ${border(e.age)} px-3 py-2`}
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <label className="block text-xs font-semibold text-gray-600 mb-1" htmlFor={`text-${it.id}`}>A few words</label>
+                  <input
+                    id={`text-${it.id}`}
+                    type="text"
+                    maxLength={200}
+                    value={it.text}
+                    placeholder={kind === 'tail' ? 'e.g. Summers with my aunt' : 'e.g. Parents separated'}
+                    onChange={(ev) => update(it.id, { text: ev.target.value })}
+                    className={`${inputClass} ${border(e.text)} px-3 py-2`}
+                  />
+                </div>
+                <button type="button" onClick={() => remove(it.id)} className="mt-6 p-2 text-gray-400 hover:text-red-500" aria-label={`Remove ${k.label} ${idx + 1}`}>
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-xs font-semibold text-gray-600">{k.strength}</span>
+                <StrengthPicker kind={kind} value={it.strength} onChange={(v) => update(it.id, { strength: v })} />
+              </div>
+              <ErrorText>{e.age || e.text}</ErrorText>
+            </div>
+          );
+        })}
+      </div>
+
+      {list.flag ? (
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white border border-gray-200 px-4 py-3 text-sm">
+          <span className="text-gray-700">{list.flag === 'cloud' ? '☁️ Cloud Cover: not ready to share this yet' : 'Nothing to add for this period'}</span>
+          <button type="button" onClick={() => onChange({ ...list, flag: '' })} className="text-[#a0742f] hover:underline shrink-0">Undo</button>
+        </div>
+      ) : (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" onClick={add} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-gray-300 font-semibold text-gray-800 hover:border-[#c09050]">
+            <Plus className="w-4 h-4" /> {k.add}
+          </button>
+          {!list.items.length && (
+            <>
+              <button type="button" onClick={() => onChange({ ...list, flag: 'na' })} className="text-sm text-gray-600 hover:underline">Nothing to add</button>
+              <button type="button" onClick={() => onChange({ ...list, flag: 'cloud' })} className="text-sm text-gray-600 hover:underline">☁️ Cloud Cover</button>
+            </>
+          )}
+        </div>
+      )}
+      <ErrorText>{errors[`${wp.key}.${kind}`]}</ErrorText>
+    </div>
+  );
+}
+
+function TextQuestion({ id, label, hint, value, onChange, error, required, rows = 5 }) {
   return (
     <div>
       <label htmlFor={id} className="block font-semibold text-gray-900 leading-snug">
-        {q.label}
-        {q.required ? <span className="text-[#c09050]"> *</span> : <span className="font-normal text-gray-400"> (optional)</span>}
+        {label}
+        {required ? <span className="text-[#c09050]"> *</span> : <span className="font-normal text-gray-400"> (optional)</span>}
       </label>
-      {q.hint && <p className="mt-1 text-sm text-gray-500 leading-relaxed">{q.hint}</p>}
-      <div className="mt-3">{control}</div>
-      <div className="mt-1.5 flex items-center justify-between gap-3 min-h-[20px]">
-        {error ? (
-          <p className="text-sm text-red-500 flex items-center gap-1"><AlertCircle className="w-4 h-4" />{error}</p>
-        ) : <span />}
-        {q.naShortcut && !value && (
-          <button type="button" onClick={() => onChange('N/A')} className="text-sm text-[#c09050] hover:underline shrink-0">
-            Nothing to add (N/A)
-          </button>
-        )}
-      </div>
+      {hint && <p className="mt-1 text-sm text-gray-500 leading-relaxed">{hint}</p>}
+      <textarea id={id} rows={rows} maxLength={10000} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${border(error)} mt-3 resize-y`} />
+      <ErrorText>{error}</ErrorText>
     </div>
   );
 }
 
 export default function FlightLogPage() {
   const draft = useRef(loadDraft());
-  const [answers, setAnswers] = useState(() => draft.current?.answers || {});
-  const [step, setStep] = useState(() => Math.min(draft.current?.step || 0, SECTIONS.length - 1));
+  const [a, setA] = useState(() => draft.current?.a || { name: '', email: '', service: '', age: '', wp: {} });
+  const [step, setStep] = useState(() => draft.current?.step || 0);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | done | failed
   const [honeypot, setHoneypot] = useState('');
   const topRef = useRef(null);
+  const chartRef = useRef(null);
 
-  const section = SECTIONS[step];
-  const isLast = step === SECTIONS.length - 1;
+  const wps = useMemo(() => waypointsForAge(a.age), [a.age]);
+  const steps = useMemo(() => ['start', ...wps.map((w) => `wp:${w.key}`), 'zoom', 'tri', 'review'], [wps]);
+  const cur = steps[Math.min(step, steps.length - 1)];
+  const curWp = cur.startsWith('wp:') ? wps.find((w) => `wp:${w.key}` === cur) : null;
+  const wpData = (key) => a.wp[key] || emptyWp();
+
+  const entries = useMemo(
+    () =>
+      wps.flatMap((w) =>
+        ['tail', 'storm'].flatMap((kind) =>
+          wpData(w.key)[kind].items
+            .filter((it) => it.age !== '' && it.age >= w.from && it.age <= w.to)
+            .map((it) => ({ ...it, kind })),
+        ),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [a.wp, wps],
+  );
+  const clouds = wps.filter((w) => wpData(w.key).tail.flag === 'cloud' || wpData(w.key).storm.flag === 'cloud').map((w) => w.key);
 
   useEffect(() => {
     if (status === 'done') return;
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ answers, step }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ a, step }));
     } catch {
       /* storage unavailable: the form still works, it just won't resume */
     }
-  }, [answers, step, status]);
+  }, [a, step, status]);
 
+  const set = (key, val) => setA((s) => ({ ...s, [key]: val }));
+  const setWp = (key, patch) => setA((s) => ({ ...s, wp: { ...s.wp, [key]: { ...(s.wp[key] || emptyWp()), ...patch } } }));
   const scrollTop = () => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  const setAnswer = (key, val) => {
-    setAnswers((a) => ({ ...a, [key]: val }));
-    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+  const errorsFor = (name) => {
+    const errs = {};
+    if (name === 'start') {
+      if (!a.name.trim()) errs.name = 'Please add your name.';
+      if (!EMAIL_RE.test(a.email.trim())) errs.email = 'Please enter a valid email address.';
+      if (!a.service) errs.service = 'Please choose one.';
+      const age = Number(a.age);
+      if (!Number.isInteger(age) || age < 1 || age > 110) errs.age = 'Please enter your age in years.';
+    } else if (name.startsWith('wp:')) {
+      const w = wps.find((x) => `wp:${x.key}` === name);
+      if (!w) return errs;
+      ['tail', 'storm'].forEach((kind) => {
+        const list = wpData(w.key)[kind];
+        if (!list.items.length && !list.flag) errs[`${w.key}.${kind}`] = `Add at least one ${KINDS[kind].label.replace(/s$/, '')}, or choose Nothing to add or Cloud Cover.`;
+        list.items.forEach((it) => {
+          const e = {};
+          if (it.age === '' || it.age < w.from || it.age > w.to) e.age = `Age should be between ${w.from} and ${w.to}.`;
+          if (!it.text.trim()) e.text = 'Add a few words, or remove this one.';
+          if (e.age || e.text) errs[`${w.key}.${kind}.${it.id}`] = e;
+        });
+      });
+    } else if (name === 'tri') {
+      TRI.forEach((q) => { if (!(a[q.key] || '').trim()) errs[q.key] = 'This question is required.'; });
+    }
+    return errs;
   };
 
-  const validate = (sec) => {
-    const errs = {};
-    sec.questions.forEach((q) => {
-      const v = (answers[q.key] || '').trim();
-      if (q.required && !v) errs[q.key] = q.naShortcut ? 'Please add something, or type N/A.' : 'This question is required.';
-      else if (q.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errs[q.key] = 'Please enter a valid email address.';
-    });
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
+  const goTo = (i) => {
+    setErrors({});
+    setStep(i);
+    scrollTop();
   };
 
   const next = () => {
-    if (!validate(section)) return;
-    setStep((s) => s + 1);
-    scrollTop();
+    const errs = errorsFor(cur);
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    goTo(Math.min(step + 1, steps.length - 1));
   };
 
-  const back = () => {
-    setErrors({});
-    setStep((s) => Math.max(0, s - 1));
-    scrollTop();
-  };
-
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!validate(section)) return;
-    for (let i = 0; i < SECTIONS.length; i++) {
-      const missing = SECTIONS[i].questions.some((q) => q.required && !(answers[q.key] || '').trim());
-      if (missing) {
+  const submit = async () => {
+    for (let i = 0; i < steps.length; i++) {
+      const errs = errorsFor(steps[i]);
+      if (Object.keys(errs).length) {
         setStep(i);
-        validate(SECTIONS[i]);
+        setErrors(errs);
         scrollTop();
         return;
       }
     }
     if (!ENDPOINT) {
-      setStatus('failed');
+      // Demo mode: nothing is sent anywhere.
+      setStatus('done');
+      scrollTop();
       return;
     }
     setStatus('sending');
     try {
-      const payload = {};
-      SECTIONS.forEach((s) => s.questions.forEach((q) => { payload[q.key] = (answers[q.key] || '').trim(); }));
-      payload.website = honeypot;
-      // text/plain keeps this a "simple" request, which Apps Script web apps accept cross-origin.
+      const payload = {
+        form: 'flight-log',
+        name: a.name.trim(),
+        email: a.email.trim(),
+        service: a.service,
+        age: Number(a.age),
+        waypoints: wps.map((w) => {
+          const d = wpData(w.key);
+          const pick = (l) => ({ flag: l.flag, items: l.items.map(({ age, text, strength }) => ({ age, text: text.trim(), strength })) });
+          return { key: w.key, name: w.name, tail: pick(d.tail), storm: pick(d.storm), needs: d.needs.trim() };
+        }),
+        website: honeypot,
+      };
+      [...ZOOM, ...TRI].forEach((q) => { payload[q.key] = (a[q.key] || '').trim(); });
       const res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(payload) });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Submit failed');
@@ -206,6 +307,21 @@ export default function FlightLogPage() {
     }
   };
 
+  const showChart = cur.startsWith('wp:') || cur === 'review' || status === 'done';
+  const chart = (
+    <div className="rounded-3xl border border-gray-200 bg-white shadow-xl p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h2 className="font-black text-black text-lg">✈️ Your Flight Path</h2>
+        {(cur === 'review' || status === 'done') && entries.length > 0 && (
+          <button type="button" onClick={() => downloadChart(chartRef.current)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#a0742f] hover:underline">
+            <Download className="w-4 h-4" /> Save image
+          </button>
+        )}
+      </div>
+      <FlightPathChart ref={chartRef} waypoints={wps} entries={entries} clouds={clouds} compact={cur.startsWith('wp:')} />
+    </div>
+  );
+
   return (
     <>
       <title>Flight Navigation Log | MANIFEST | The Peace Practice</title>
@@ -214,96 +330,165 @@ export default function FlightLogPage() {
       <div className="bg-white min-h-screen font-[system-ui]">
         <div className="bg-gradient-to-br from-black to-[#2a2016] pt-40 sm:pt-48 pb-12 sm:pb-14">
           <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d4a84b] mb-3">MANIFEST</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d4a84b] mb-3">MANIFEST Coaching</p>
             <h1 className="text-4xl sm:text-5xl font-black text-white mb-4 leading-tight">✈️ Your Flight Navigation Log</h1>
-            <p className="text-white/70 text-base max-w-xl mx-auto">
-              A look back at your journey, to prepare for transformation.
-            </p>
+            <p className="text-white/70 text-base max-w-xl mx-auto">Map where you've been, so we can chart where you're going.</p>
           </div>
         </div>
 
-        <div ref={topRef} className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8 py-10 sm:py-14 scroll-mt-28">
+        <div ref={topRef} className={`${cur === 'start' || cur === 'zoom' || cur === 'tri' ? 'max-w-3xl' : cur === 'review' || status === 'done' ? 'max-w-5xl' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 scroll-mt-28`}>
           {status === 'done' ? (
-            <div className="rounded-3xl border border-[#c09050]/25 bg-gradient-to-r from-[#c09050]/10 to-[#d4a84b]/10 p-8 sm:p-10 text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-[#c09050] to-[#d4a84b] rounded-full flex items-center justify-center mx-auto mb-5 shadow-lg">
-                <CheckCircle className="w-10 h-10 text-white" />
+            <div className="space-y-6">
+              <div className="rounded-3xl border border-[#c09050]/25 bg-gradient-to-r from-[#c09050]/10 to-[#d4a84b]/10 p-8 text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-[#c09050] to-[#d4a84b] rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                  <CheckCircle className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black text-black mb-2">Your log has been received</h2>
+                <p className="text-gray-600 max-w-md mx-auto">
+                  Thank you for taking the time to map your journey. Ayana will review it before your session.
+                </p>
+                {!ENDPOINT && <p className="mt-3 text-xs text-gray-500">Demo version: nothing was sent or saved.</p>}
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-black mb-3">Your log has been received</h2>
-              <p className="text-gray-600 max-w-md mx-auto">
-                Thank you for taking the time to reflect on your journey. Ayana will review it before your session.
-              </p>
+              {chart}
             </div>
           ) : (
-            <form onSubmit={submit} noValidate>
-              {/* Progress */}
+            <>
               <div className="mb-8">
                 <div className="flex items-center justify-between text-sm mb-2">
-                  <span className="font-semibold text-gray-900">Step {step + 1} of {SECTIONS.length}</span>
-                  <span className="text-gray-500 truncate ml-3">{section.title}</span>
+                  <span className="font-semibold text-gray-900">Step {step + 1} of {steps.length}</span>
+                  <span className="text-gray-500 truncate ml-3">
+                    {curWp ? `Waypoint ${curWp.letter}: ${curWp.name}` : { start: 'Before You Take Off', zoom: 'Zoom Out', tri: 'Tri-Hurdle Coordinates', review: 'Review Your Flight Path' }[cur]}
+                  </span>
                 </div>
                 <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#c09050] to-[#d4a84b] transition-all duration-500"
-                    style={{ width: `${((step + 1) / SECTIONS.length) * 100}%` }}
-                  />
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#c09050] to-[#d4a84b] transition-all duration-500" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
                 </div>
               </div>
 
-              {step === 0 && <WelcomeGuide />}
+              {cur === 'start' && <WelcomeGuide />}
 
-              <div className="rounded-3xl border border-gray-200 shadow-xl p-6 sm:p-8">
-                <h2 className="text-2xl sm:text-3xl font-black text-black leading-tight">
-                  <span className="mr-2" aria-hidden="true">{section.emoji}</span>
-                  {section.title}
-                </h2>
-                {section.intro && <p className="mt-2 text-gray-600 leading-relaxed">{section.intro}</p>}
+              <div className={showChart && cur !== 'review' ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8 lg:items-start' : ''}>
+                {showChart && cur !== 'review' && <div className="mb-6 lg:mb-0 lg:order-2 lg:sticky lg:top-28">{chart}</div>}
 
-                <div className="mt-8 space-y-8">
-                  {section.questions.map((q) => (
-                    <Field key={q.key} q={q} value={answers[q.key] || ''} error={errors[q.key]} onChange={(v) => setAnswer(q.key, v)} />
-                  ))}
-                </div>
-
-                {/* Spam trap: hidden from people, filled in by bots */}
-                <div className="absolute -left-[9999px]" aria-hidden="true">
-                  <label>Website<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
-                </div>
-
-                {status === 'failed' && (
-                  <p className="mt-6 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 flex gap-2">
-                    <AlertCircle className="w-5 h-5 shrink-0" />
-                    Something went wrong and your log was not sent. Your answers are still here. Please try again in a moment, or email partnership@thepeacepractice.me.
-                  </p>
-                )}
-
-                <div className="mt-10 flex items-center justify-between gap-3">
-                  {step > 0 ? (
-                    <button type="button" onClick={back} className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50">
-                      <ChevronLeft className="w-5 h-5" /> Back
-                    </button>
-                  ) : <span />}
-                  {isLast ? (
-                    <button
-                      type="submit"
-                      disabled={status === 'sending'}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#c09050] to-[#d4a84b] text-white font-bold shadow-lg hover:shadow-xl disabled:opacity-60"
-                    >
-                      {status === 'sending' ? 'Sending...' : (<>Submit my log <Send className="w-4 h-4" /></>)}
-                    </button>
-                  ) : (
-                    <button type="button" onClick={next} className="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl bg-black text-white font-bold hover:bg-gray-900">
-                      Next <ChevronRight className="w-5 h-5" />
-                    </button>
+                <div className="rounded-3xl border border-gray-200 shadow-xl p-5 sm:p-8 lg:order-1">
+                  {cur === 'start' && (
+                    <>
+                      <h2 className="text-2xl sm:text-3xl font-black text-black">✈️ Before You Take Off</h2>
+                      <p className="mt-2 text-gray-600">Let's take a trip to prepare for transformation!</p>
+                      <div className="mt-8 space-y-6">
+                        {[
+                          { key: 'name', label: 'Your full name', type: 'text', ac: 'name' },
+                          { key: 'email', label: 'Your email address', type: 'email', ac: 'email' },
+                        ].map((f) => (
+                          <div key={f.key}>
+                            <label htmlFor={`fl-${f.key}`} className="block font-semibold text-gray-900">{f.label} <span className="text-[#c09050]">*</span></label>
+                            <input id={`fl-${f.key}`} type={f.type} autoComplete={f.ac} maxLength={200} value={a[f.key]} onChange={(e) => set(f.key, e.target.value)} className={`${inputClass} ${border(errors[f.key])} mt-2`} />
+                            <ErrorText>{errors[f.key]}</ErrorText>
+                          </div>
+                        ))}
+                        <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-6">
+                          <div>
+                            <label htmlFor="fl-service" className="block font-semibold text-gray-900">Which program is this for? <span className="text-[#c09050]">*</span></label>
+                            <select id="fl-service" value={a.service} onChange={(e) => set('service', e.target.value)} className={`${inputClass} ${border(errors.service)} mt-2`}>
+                              <option value="">Choose one</option>
+                              {SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
+                            </select>
+                            <ErrorText>{errors.service}</ErrorText>
+                          </div>
+                          <div>
+                            <label htmlFor="fl-age" className="block font-semibold text-gray-900">Your age <span className="text-[#c09050]">*</span></label>
+                            <input id="fl-age" type="number" inputMode="numeric" min="1" max="110" value={a.age} onChange={(e) => set('age', e.target.value === '' ? '' : Number(e.target.value))} className={`${inputClass} ${border(errors.age)} mt-2`} />
+                            <ErrorText>{errors.age}</ErrorText>
+                          </div>
+                        </div>
+                        <p className="text-sm text-gray-500">Your age sets the Waypoints on your route, so you only see the stages you've lived.</p>
+                      </div>
+                    </>
                   )}
+
+                  {curWp && (
+                    <>
+                      <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#a0742f]">Waypoint {curWp.letter} · {curWp.from === 0 ? curWp.range : `Ages ${curWp.from} to ${curWp.to}`}</p>
+                      <h2 className="mt-1 text-2xl sm:text-3xl font-black text-black">{curWp.emoji} {curWp.name}</h2>
+                      <p className="mt-2 text-gray-600">Include what you know, believe, recall, or were told.</p>
+                      <div className="mt-6 space-y-5">
+                        {['tail', 'storm'].map((kind) => (
+                          <EntryList key={kind} kind={kind} wp={curWp} list={wpData(curWp.key)[kind]} onChange={(l) => setWp(curWp.key, { [kind]: l })} errors={errors} />
+                        ))}
+                        <TextQuestion id={`needs-${curWp.key}`} label={`🔒 ${NEEDS_QUESTION}`} value={wpData(curWp.key).needs} onChange={(v) => setWp(curWp.key, { needs: v })} rows={4} />
+                      </div>
+                    </>
+                  )}
+
+                  {cur === 'zoom' && (
+                    <>
+                      <h2 className="text-2xl sm:text-3xl font-black text-black">🔭 Zoom Out</h2>
+                      <p className="mt-2 text-gray-600">Your flight path: looking at the journey as a whole.</p>
+                      <div className="mt-8 space-y-8">
+                        {ZOOM.map((q) => <TextQuestion key={q.key} id={q.key} label={q.label} hint={q.hint} value={a[q.key] || ''} onChange={(v) => set(q.key, v)} />)}
+                      </div>
+                    </>
+                  )}
+
+                  {cur === 'tri' && (
+                    <>
+                      <h2 className="text-2xl sm:text-3xl font-black text-black">🧭 Your Tri-Hurdle Coordinates</h2>
+                      <p className="mt-2 text-gray-600 leading-relaxed">
+                        Based on your flight path, name up to three experiences or challenges you would most like to focus on in our sessions: the ones that
+                        still affect you, create the greatest challenges, or shape how you navigate life today.
+                      </p>
+                      <div className="mt-8 space-y-8">
+                        {TRI.map((q) => <TextQuestion key={q.key} id={q.key} label={q.label} hint={q.hint} value={a[q.key] || ''} onChange={(v) => set(q.key, v)} error={errors[q.key]} required rows={3} />)}
+                      </div>
+                    </>
+                  )}
+
+                  {cur === 'review' && (
+                    <>
+                      <h2 className="text-2xl sm:text-3xl font-black text-black">🗺️ Review Your Flight Path</h2>
+                      <p className="mt-2 text-gray-600">
+                        Here is your journey so far, from Departure to today. Tap any dot to see that moment. If something is missing, go back and add it.
+                      </p>
+                      <div className="mt-6">{chart}</div>
+                    </>
+                  )}
+
+                  <div className="absolute -left-[9999px]" aria-hidden="true">
+                    <label>Website<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
+                  </div>
+
+                  {status === 'failed' && (
+                    <p className="mt-6 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 flex gap-2">
+                      <AlertCircle className="w-5 h-5 shrink-0" />
+                      Something went wrong and your log was not sent. Your answers are still here. Please try again in a moment.
+                    </p>
+                  )}
+
+                  <div className="mt-10 flex items-center justify-between gap-3">
+                    {step > 0 ? (
+                      <button type="button" onClick={() => goTo(step - 1)} className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50">
+                        <ChevronLeft className="w-5 h-5" /> Back
+                      </button>
+                    ) : <span />}
+                    {cur === 'review' ? (
+                      <button type="button" onClick={submit} disabled={status === 'sending'} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#c09050] to-[#d4a84b] text-white font-bold shadow-lg hover:shadow-xl disabled:opacity-60">
+                        {status === 'sending' ? 'Sending...' : (<>Submit my log <Send className="w-4 h-4" /></>)}
+                      </button>
+                    ) : (
+                      <button type="button" onClick={next} className="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl bg-black text-white font-bold hover:bg-gray-900">
+                        Next <ChevronRight className="w-5 h-5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <p className="mt-6 text-xs text-gray-500 flex items-start gap-2 leading-relaxed">
+              <p className="mt-6 text-xs text-gray-500 flex items-start gap-2 leading-relaxed max-w-3xl">
                 <Lock className="w-4 h-4 shrink-0 mt-0.5" />
-                Your answers go privately to Ayana and are not published anywhere. Until you submit, a draft is kept in this browser so you can
-                come back and finish later. If you are on a shared computer, please complete the log in one sitting.
+                Your answers go privately to Ayana and are not published anywhere. Until you submit, a draft is kept in this browser so you can come back and
+                finish later. If you are on a shared computer, please complete the log in one sitting.
               </p>
-            </form>
+            </>
           )}
         </div>
       </div>
