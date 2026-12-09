@@ -14,6 +14,7 @@ import {
   MapPin,
   CheckCircle,
   Quote,
+  ChevronDown,
   Flower2,
   Compass,
   Target,
@@ -27,7 +28,62 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+const NYU_SPOTLIGHT = [
+  {
+    body: [
+      "In this month’s Alumni Spotlight, we are honored to feature Ayana Foluke McKanney (MSW ‘04), a licensed clinical social worker, entrepreneur, and founder of The Peace Practice. With over 25 years of experience spanning child protective services, juvenile justice, clinical therapy, and professional training, Ayana has dedicated her career to helping individuals uncover their inner strength and create meaningful change.",
+      "Although private practice was not part of her original plan, Ayana’s path evolved through personal experiences and a desire to serve. Today, The Peace Practice integrates Accelerated Resolution Therapy (ART), Employee Assistance Program (EAP) training, clinical therapy, coaching, and professional development. Across all these efforts, one core mission remains constant: guiding people to peace by recognizing their own power and safety.",
+    ],
+  },
+  {
+    heading: "Finding Her Path Through Early Inspiration, Compassion, and Exploration",
+    body: [
+      "Ayana's interest in social work began long before she formally entered the profession. Growing up in Brooklyn, Ayana had the opportunity to be introduced to the stories of Mother Clara Hale and the work of Covenant House through free books that arrived at her home when she was a child. She read stories about Mother Clara Hale's efforts to provide housing, care, and support for women affected by substance use and their children, as well as Covenant House's work supporting young people experiencing homelessness.",
+      "Though Ayana initially considered pediatric medicine or child psychology, visiting SUNY Brockport revealed that her passion for supporting children and families aligned perfectly with social work.",
+    ],
+  },
+  {
+    heading: "Perseverance and Personal Growth at NYU Silver",
+    body: [
+      "After earning her BSW and working in the field, Ayana entered NYU Silver’s Advanced Standing program to expand her career opportunities. Balancing her studies, field placement, and job as a Child Protective Services (CPS) worker proved demanding, but the experience instilled a deep sense of perseverance and commitment to long-term goals.",
+    ],
+  },
+  {
+    heading: "Building The Peace Practice: Redefining What Peace Means",
+    body: [
+      "Ayana’s transition into entrepreneurship started with Manifest Coaching and grew after earning her clinical license. Entrepreneurship provided the autonomy to build a practice aligned with her vision. As she spent time as a CPS worker, Ayana found that she needed better tools to address and resolve conflict. For Ayana, peace is not the absence of conflict, but an internal state of calm, confidence, and adaptability. Therefore, her experience motivated her to pursue further entrepreneurship through the Peace Practice.",
+    ],
+  },
+  {
+    heading: "Three Paths, One Purpose: Extending the Impact of Social Work",
+    body: [
+      "The Peace Practice operates across three distinct paths: the Process Path (clinical therapy and ART), the Pivot Path (transformational coaching for intentional decision-making), and the Partnership Package (professional development and organizational training). Grounded in the concept of \"paying it forward,\" Ayana believes empowering one individual creates a ripple effect across workplaces, families, and communities.",
+    ],
+  },
+  {
+    heading: "Practicing Self-Care While Caring for Others",
+    body: [
+      "Recognizing the emotional demands of social work, Ayana emphasizes self-care and setting healthy boundaries. Guided by the Serenity Prayer, she stays mindful of personal limitations, maintains community connections, engages in hobbies, and ensures room for joy and laughter.",
+    ],
+  },
+  {
+    heading: "Looking Ahead: Embracing New Possibilities and Expanding Her Impact",
+    body: [
+      "Looking ahead, Ayana encourages current students and alumni to remain open to life's lessons, seek out mentorship, and actively listen to the wisdom around them as they navigate their own professional journeys.",
+    ],
+  },
+];
+
 export default function AboutPage() {
+  const [showSpotlight, setShowSpotlight] = useState(false);
+
+  // A link to /about#nyu-silver-spotlight (e.g. from a social post) opens the feature and scrolls to it.
+  useEffect(() => {
+    if (window.location.hash !== "#nyu-silver-spotlight") return undefined;
+    setShowSpotlight(true);
+    const t = setTimeout(() => document.getElementById("nyu-silver-spotlight")?.scrollIntoView({ behavior: "smooth" }), 500);
+    return () => clearTimeout(t);
+  }, []);
   const controls = useAnimation();
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
 
@@ -427,6 +483,77 @@ export default function AboutPage() {
               ))}
             </div>
           </motion.div>
+        </div>
+      </section>
+
+     {/* ========== FEATURED: NYU SILVER ALUMNI SPOTLIGHT ========== */}
+      <section id="nyu-silver-spotlight" className="py-14 md:py-20 bg-white scroll-mt-28">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 font-[system-ui]">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-12 items-center"
+          >
+            <img
+              src="/new/nyu-silver-alumni-spotlight.jpg"
+              alt="NYU Silver School of Social Work Alumni Spotlight featuring Ayana Foluke McKanney, LCSW"
+              width="800"
+              height="800"
+              loading="lazy"
+              className="w-full max-w-sm mx-auto rounded-3xl shadow-xl border border-[#c09050]/15"
+            />
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#c09050]/10 border border-[#c09050]/20 mb-4">
+                <Award className="w-4 h-4 text-[#c09050]" />
+                <span className="text-xs font-black uppercase tracking-wider text-[#c09050]">As Featured In</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-black text-black mb-3 leading-tight">
+                NYU Silver School of Social Work{" "}
+                <span className="bg-gradient-to-r from-[#c09050] to-[#d4a84b] bg-clip-text text-transparent">Alumni Spotlight</span>
+              </h2>
+              <p className="text-gray-900 text-lg md:text-xl font-bold leading-snug mb-4">
+                From Power of Perseverance to Purpose: Being Open, Building Peace, Empowering Others, and Expanding the Impact of Social Work
+              </p>
+              <blockquote className="border-l-4 border-[#c09050] pl-5 mb-6">
+                <p className="text-gray-700 text-lg italic leading-relaxed">
+                  "For Ayana, peace is not the absence of conflict, but an internal state of calm, confidence, and adaptability."
+                </p>
+              </blockquote>
+              <button
+                type="button"
+                onClick={() => setShowSpotlight((v) => !v)}
+                aria-expanded={showSpotlight}
+                aria-controls="nyu-spotlight-article"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-black text-white font-bold hover:bg-gray-900 transition-colors"
+              >
+                {showSpotlight ? "Close the feature" : "Read the full feature"}
+                <ChevronDown className={`w-5 h-5 transition-transform ${showSpotlight ? "rotate-180" : ""}`} />
+              </button>
+            </div>
+          </motion.div>
+
+          <div
+            id="nyu-spotlight-article"
+            className={`grid transition-all duration-500 ${showSpotlight ? "grid-rows-[1fr] opacity-100 mt-10" : "grid-rows-[0fr] opacity-0"}`}
+          >
+            <article className="overflow-hidden">
+              <div className="max-w-3xl mx-auto rounded-3xl border border-gray-200 bg-gray-50 p-6 sm:p-10 text-gray-700 leading-relaxed">
+                {NYU_SPOTLIGHT.map((part, i) => (
+                  <div key={i} className={i ? "mt-8" : ""}>
+                    {part.heading && <h3 className="text-xl font-black text-black mb-3">{part.heading}</h3>}
+                    {part.body.map((para, j) => (
+                      <p key={j} className={j ? "mt-4" : ""}>{para}</p>
+                    ))}
+                  </div>
+                ))}
+                <p className="mt-10 pt-6 border-t border-gray-200 text-sm text-gray-500">
+                  Originally published by the NYU Silver School of Social Work Office of Global and Lifelong Learning, December 2026.
+                </p>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
