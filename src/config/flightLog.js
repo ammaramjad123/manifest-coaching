@@ -1,4 +1,5 @@
 // MANIFEST Flight Navigation Log (coaching clients): content and settings for /flight-log.
+// Wording follows Ayana's Google Form (updated 10 Dec 2026).
 //
 // ENDPOINT is the web app URL of the "MANIFEST Intake" Apps Script in Ayana's
 // Google account. While it is empty the page runs as a demo: clients can fill
@@ -10,32 +11,54 @@ export const SERVICES = ['MANIFEST Coaching', 'MANIFEST Intensive', 'bARTer Bala
 
 // Life stages. "to" of the last one is replaced by the client's current age.
 export const WAYPOINTS = [
-  { key: 'a', letter: 'A', name: 'Departure', emoji: '🛫', from: 0, to: 12, range: 'Conception to 12', era: 'Formative Years' },
-  { key: 'b', letter: 'B', name: 'Identity Shift', emoji: '⚡', from: 13, to: 18, range: 'Ages 13 to 18', era: 'Teen Years' },
-  { key: 'c', letter: 'C', name: 'Emerging Adult', emoji: '⚡', from: 19, to: 29, range: 'Ages 19 to 29', era: 'En-Route' },
-  { key: 'd', letter: 'D', name: 'Power Years', emoji: '🛸', from: 30, to: 40, range: 'Ages 30 to 40', era: 'En-Route' },
-  { key: 'e', letter: 'E', name: 'Wisdom & Transition', emoji: '🛸', from: 41, to: 60, range: 'Ages 41 to 60', era: 'En-Route' },
-  { key: 'f', letter: 'F', name: 'The Vantage Point', emoji: '🛸', from: 61, to: 110, range: 'Ages 61 and up', era: 'En-Route' },
+  { key: 'a', letter: 'A', name: 'Departure', emoji: '🛫', from: 0, to: 12, range: 'Formative Years: Conception to 12' },
+  { key: 'b', letter: 'B', name: 'Identity Shift', emoji: '⚡', from: 13, to: 18, range: 'Ages 13 to 18' },
+  { key: 'c', letter: 'C', name: 'Emerging Adult', emoji: '⚡', from: 19, to: 29, range: 'Ages 19 to 29' },
+  { key: 'd', letter: 'D', name: 'Power Years', emoji: '🛸', from: 30, to: 40, range: 'Ages 30 to 40' },
+  { key: 'e', letter: 'E', name: 'Wisdom & Transition', emoji: '🛸', from: 41, to: 60, range: 'Ages 41 to 60' },
+  { key: 'f', letter: 'F', name: 'The Vantage Point', emoji: '🛸', from: 61, to: 110, range: 'Ages 61 and up' },
 ];
 
+export const WAYPOINT_INTRO =
+  'Include what you know, believe, recall, or were told. Think back to this season of your life. Consider the experiences and meaningful moments that stand out to you.';
+
+// Order matches Ayana's form: Storm Cells, Tailwinds, Clear Skies.
+// Tailwinds plot above the line, Clear Skies on it, Storm Cells below it.
+export const KIND_ORDER = ['storm', 'tail', 'clear'];
+
 export const KINDS = {
-  tail: {
-    label: 'Tailwinds',
-    sub: 'Wins and peaks',
-    emoji: '💨',
-    help: 'Supportive people, meaningful moments, milestones and turning points that helped you move forward.',
-    add: 'Add a Tailwind',
-    strength: 'How much did it lift you?',
-  },
   storm: {
     label: 'Storm Cells',
-    sub: 'Hurdles and friction',
+    sub: 'Hurdles / Friction',
     emoji: '⛈️',
-    help: 'Stressful transitions, losses, difficult relationships or periods that made the journey harder.',
+    question: 'What difficult, stressful, or challenging experiences do you remember during this period of your life?',
     add: 'Add a Storm Cell',
     strength: 'How hard did it hit?',
+    sign: -1,
+    cloud: true,
+  },
+  tail: {
+    label: 'Tailwinds',
+    sub: 'Wins / Peaks',
+    emoji: '💨',
+    question: 'What positive experiences, accomplishments, relationships, or meaningful moments supported you during this period of your life?',
+    add: 'Add a Tailwind',
+    strength: 'How much did it lift you?',
+    sign: 1,
+  },
+  clear: {
+    label: 'Clear Skies',
+    sub: 'Steady / Neutral Periods',
+    emoji: '☀️',
+    question:
+      'Were there periods during this stage of life when things felt relatively steady, familiar, or predictable? Consider everyday routines, supportive surroundings, familiar relationships, or times when life felt more manageable. These periods do not have to be perfect or problem-free.',
+    add: 'Add a Clear Skies period',
+    sign: 0,
   },
 };
+
+export const ENTRY_HINT =
+  'Add your approximate age and a few words for each one. Brief reminders are enough.';
 
 export const NEEDS_QUESTION =
   'Looking back at this season of your life, what support, changes, or boundaries did you need most to feel safe, supported, and steady?';
@@ -44,27 +67,34 @@ export const ZOOM = [
   {
     key: 'zoom_patterns',
     label:
-      'Looking back across the different stages of your life, have you noticed any patterns that seem to repeat? Is there anything about your overall journey that you would like to bring to our attention before our session?',
-    hint: 'For example: recurring situations that tend to create stress, familiar ways you respond when life gets difficult, or strengths and sources of support that help you find your footing again.',
+      'Looking back across the different stages of your life, have you noticed any patterns that seem to repeat? Are there familiar challenges, ways of responding, or strengths that have shown up at different points along your journey? Is there anything about your overall journey or these patterns that you would like to bring to our attention before our session?',
+    hint: 'For example: recurring situations in your personal or professional life that tend to create stress, familiar ways you respond when life gets difficult, or personal strengths and sources of support that help you find your footing again.',
   },
-  { key: 'zoom_shaped', label: 'How have your early experiences shaped how you function as an adult today?' },
+];
+
+export const TRI_INTRO = [
+  'Based on your Flight Navigation Lifeline Log, identify up to three experiences, recurring challenges, or areas of concern that you would most like to focus on during our upcoming coaching sessions.',
+  'These are your priority coordinates: the areas of your journey that feel most important to address as you move forward.',
+  'Depending on your needs and treatment goals, Accelerated Resolution Therapy (ART) and Sensation Awareness Focused Technique (SĀF-T™) techniques will be incorporated to help address distressing experiences, associated reactions, and difficult sensations.',
+  'You do not need to explain or retell the full details of an experience in this form. Brief descriptions are enough to determine what is appropriate to explore and which approaches may be helpful.',
+  'Identifying these coordinates does not mean all three must be addressed, or that they must be addressed in a particular order. Your work will be guided by your needs, readiness, and collaborative plan.',
 ];
 
 export const TRI = [
   {
     key: 'tri_first',
-    label: '⏳ The First Friction (The First Hurdle)',
-    hint: 'What is the earliest experience or period in your life that you can remember when you began struggling, feeling overwhelmed, or adapting your behavior to manage a difficult situation?',
+    label: '⏳ The First Friction (The Earliest Hurdle)',
+    hint: 'What is the earliest experience or challenge you remember that you feel may still influence you today?',
   },
   {
     key: 'tri_worst',
     label: '🛑 The Worst Weather (The Most Difficult Hurdle)',
-    hint: 'What experience, major disruption, or challenging period in your life has had the greatest impact on you and continues to influence how you think, feel, or respond today?',
+    hint: 'What experience or period of your life stands out as the most difficult, painful, or challenging for you?',
   },
   {
     key: 'tri_present',
     label: '⚡ The Present Pressure (The Most Pressing Challenge)',
-    hint: 'What current situation, relationship, responsibility, or life transition is creating the greatest stress or difficulty in your daily life right now?',
+    hint: 'What experience, situation, or challenge is currently creating the greatest difficulty or affecting your life most today?',
   },
 ];
 
