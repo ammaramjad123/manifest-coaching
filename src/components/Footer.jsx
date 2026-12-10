@@ -245,6 +245,10 @@ export default function Footer() {
               <a href="/privacy" className="hover:text-[#c09050] transition-colors duration-300">
                 Privacy Policy
               </a>
+              <span className="mx-2">|</span>
+              <a href="/client-logs" rel="nofollow" className="hover:text-[#c09050] transition-colors duration-300">
+                Practitioner Login
+              </a>
             </p>
 
             <div className="flex items-center gap-4">
