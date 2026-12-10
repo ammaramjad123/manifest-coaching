@@ -69,6 +69,7 @@ const GUIDE_EXAMPLES = [
 
 function WelcomeGuide() {
   const [open, setOpen] = useState(true);
+  const [showExamples, setShowExamples] = useState(false);
   return (
     <div className="mb-6 rounded-2xl border border-[#c09050]/25 bg-[#c09050]/5">
       <button type="button" onClick={() => setOpen((o) => !o)} className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left" aria-expanded={open}>
@@ -91,23 +92,38 @@ function WelcomeGuide() {
             <li><b>☀️ Clear Skies: Steady or Neutral Periods.</b> Periods that may not stand out as particularly positive or difficult but are still meaningful parts of your journey. These may be seasons when life felt relatively stable, predictable, or ordinary. Recognizing these periods may help you identify sources of support, stability, and personal resources that have been part of your journey.</li>
             <li><b>🌩️ Storm Cells: Challenges and Difficult Experiences.</b> Challenges, losses, stressful transitions, or periods of uncertainty that required you to adapt, manage difficult circumstances, or carry more than felt manageable.</li>
           </ul>
-          <p className="font-bold text-gray-900 pt-1">How to Complete Your Flight Navigation Log</p>
-          <p>
-            Think about the different stages of your life, from childhood through the present. For each stage, record meaningful Waypoints and
-            identify whether they represent Tailwinds, Clear Skies, or Storm Cells. Consider experiences from your personal life, education, work,
-            career, relationships, and other areas that have been meaningful to you.
-          </p>
-          <p>
-            You do not need to write a detailed story or explain everything that happened. A few words, a brief description, and an approximate
-            age, date, grade, or year are enough to help you identify the experience.
-          </p>
-          <p>
-            There are no right or wrong answers. You do not have to identify something in all three categories for every age group. Include what
-            feels important to you, and move at a pace that feels manageable.
-          </p>
           <p className="text-sm text-gray-600">
-            On your flight path, Tailwinds appear above the line, Clear Skies on the line, and Storm Cells below it.
+            On your flight path, Tailwinds appear above the line, Clear Skies on the line, and Storm Cells below it. A few words and an
+            approximate age are enough, and there are no right or wrong answers.
           </p>
+          <button
+            type="button"
+            onClick={() => setShowExamples((v) => !v)}
+            aria-expanded={showExamples}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#c09050]/30 font-semibold text-[#8a5a12] hover:border-[#c09050] text-left"
+          >
+            {showExamples ? 'Hide' : 'How to complete your log, with examples'}
+            <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${showExamples ? 'rotate-180' : ''}`} />
+          </button>
+          {showExamples && (
+            <div className="space-y-3">
+              <p className="font-bold text-gray-900">How to Complete Your Flight Navigation Log</p>
+              <p>
+                Think about the different stages of your life, from childhood through the present. For each stage, record meaningful Waypoints and
+                identify whether they represent Tailwinds, Clear Skies, or Storm Cells. Consider experiences from your personal life, education, work,
+                career, relationships, and other areas that have been meaningful to you.
+              </p>
+              <p>
+                You do not need to write a detailed story or explain everything that happened. A few words, a brief description, and an approximate
+                age, date, grade, or year are enough to help you identify the experience.
+              </p>
+              <p>
+                There are no right or wrong answers. You do not have to identify something in all three categories for every age group. Include what
+                feels important to you, and move at a pace that feels manageable.
+              </p>
+            </div>
+          )}
+          {showExamples && (
           <div className="grid lg:grid-cols-3 gap-3">
             {GUIDE_EXAMPLES.map((g) => (
               <div key={g.title} className={`rounded-xl bg-white border ${g.tone} px-4 py-3`}>
@@ -122,6 +138,7 @@ function WelcomeGuide() {
               </div>
             ))}
           </div>
+          )}
           <div className="rounded-xl bg-white border border-gray-200 px-4 py-3 space-y-2">
             <p className="font-bold text-gray-900">☁️ A Note from Your Co-Pilot</p>
             <p>
@@ -268,6 +285,7 @@ export default function FlightLogPage() {
   const [step, setStep] = useState(() => draft.current?.step || 0);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | done | failed
+  const [chartOpen, setChartOpen] = useState(false); // phones only: chart folded during the waypoint steps
   const [honeypot, setHoneypot] = useState('');
   const topRef = useRef(null);
   const chartRef = useRef(null);
@@ -422,17 +440,38 @@ export default function FlightLogPage() {
   };
 
   const showChart = cur.startsWith('wp:') || cur === 'review' || status === 'done';
+  const foldable = cur.startsWith('wp:') && status !== 'done';
   const chart = (
     <div className="rounded-3xl border border-gray-200 bg-white shadow-xl p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <h2 className="font-black text-black text-lg">✈️ Your Flight Path</h2>
+      <div className={`flex items-center justify-between gap-3 ${foldable && !chartOpen ? 'lg:mb-3' : 'mb-3'}`}>
+        <h2 className="font-black text-black text-lg">
+          ✈️ Your Flight Path
+          {foldable && !chartOpen && (
+            <span className="lg:hidden font-normal text-sm text-gray-500 ml-2">
+              {entries.length ? `${entries.length} moment${entries.length === 1 ? '' : 's'} plotted` : 'builds as you add'}
+            </span>
+          )}
+        </h2>
         {(cur === 'review' || status === 'done') && entries.length > 0 && (
           <button type="button" onClick={() => downloadChart(chartRef.current)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#a0742f] hover:underline">
             <Download className="w-4 h-4" /> Save image
           </button>
         )}
+        {foldable && (
+          <button
+            type="button"
+            onClick={() => setChartOpen((v) => !v)}
+            aria-expanded={chartOpen}
+            className="lg:hidden inline-flex items-center gap-1 text-sm font-semibold text-[#a0742f]"
+          >
+            {chartOpen ? 'Hide' : 'Show'}
+            <ChevronDown className={`w-4 h-4 transition-transform ${chartOpen ? 'rotate-180' : ''}`} />
+          </button>
+        )}
       </div>
-      <FlightPathChart ref={chartRef} waypoints={wps} entries={entries} clouds={clouds} compact={cur.startsWith('wp:')} />
+      <div className={foldable && !chartOpen ? 'hidden lg:block' : ''}>
+        <FlightPathChart ref={chartRef} waypoints={wps} entries={entries} clouds={clouds} compact={cur.startsWith('wp:')} />
+      </div>
     </div>
   );
 
