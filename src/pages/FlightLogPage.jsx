@@ -52,7 +52,25 @@ function WelcomeGuide() {
             <b>⛈️ Storm Cells</b> (hurdles, losses and friction that made the journey harder). Each one appears on your flight path: Tailwinds
             above the line, Storm Cells below it.
           </p>
-          <p>A few words and an approximate age are enough. There are no right or wrong answers.</p>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div className="rounded-xl bg-white border border-[#c09050]/25 px-4 py-3">
+              <p className="font-bold text-gray-900">💨 Tailwinds: positive and supportive experiences</p>
+              <ul className="list-disc pl-5 mt-1 space-y-1 text-[14px]">
+                <li><b>Supportive Connections:</b> Relationships and communities where you felt safe, supported, understood, encouraged, or valued. Examples may include family members, friends, mentors, teachers, partners, or supportive colleagues.</li>
+                <li><b>Rest and Meaningful Experiences:</b> Experiences that brought enjoyment, renewal, connection, or a sense of possibility. Examples may include holidays, celebrations, travel, traditions, meaningful firsts, hobbies, and restorative time.</li>
+                <li><b>Growth and Milestones:</b> Accomplishments, opportunities, and turning points that helped you develop or move forward. Examples may include educational, professional, financial, athletic, or creative achievements; personal breakthroughs; spiritual support; and meaningful steps toward recovery or change.</li>
+              </ul>
+            </div>
+            <div className="rounded-xl bg-white border border-gray-200 px-4 py-3">
+              <p className="font-bold text-gray-900">⛈️ Storm Cells: challenges and difficult experiences</p>
+              <ul className="list-disc pl-5 mt-1 space-y-1 text-[14px]">
+                <li><b>Major Stressors:</b> Experiences that left you feeling threatened, unsafe, rejected, overwhelmed, or under pressure. Examples may include bullying, discrimination, coercion, workplace conflict, social rejection, community violence, displacement, or sudden career disruption.</li>
+                <li><b>Overload and Instability:</b> Periods when responsibilities, circumstances, or demands exceeded the support or resources available to you. Examples may include financial strain, frequent moves, unstable living or work environments, family conflict, excessive caregiving responsibilities, or feeling that you always had to be the responsible one.</li>
+                <li><b>Major Life Disruptions and Losses:</b> Significant experiences that changed your sense of stability or direction. Examples may include grief, separation, divorce, custody changes, serious illness, hospitalization, violence, abuse, neglect, pregnancy loss, adoption or foster-care experiences, addiction affecting you or someone close to you, incarceration, abandonment, or housing instability.</li>
+              </ul>
+            </div>
+          </div>
+          <p>A few words and an approximate age are enough. There are no right or wrong answers, so include what feels important and move at a pace that feels manageable.</p>
           <p className="rounded-xl bg-white border border-gray-200 px-4 py-3">
             ☁️ <b>A note from your Co-Pilot:</b> you don't need to revisit every difficult experience before you feel ready. If a stage feels
             too difficult to describe right now, choose <b>Cloud Cover</b>. We can decide together whether and when to explore it.
