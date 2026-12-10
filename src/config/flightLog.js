@@ -4,7 +4,7 @@
 // Google account. While it is empty the page runs as a demo: clients can fill
 // it in and see their flight path, but nothing is sent or stored anywhere.
 
-export const ENDPOINT = '';
+export const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw7TUX_uS4NTXS--wrY0qfEE7-RjL0mgBC05cE2BMUlliNY32w0W2yb1uVMC3Ar0zdp_Q/exec';
 
 export const SERVICES = ['MANIFEST Coaching', 'MANIFEST Intensive', 'bARTer Balance', 'Other'];
 
