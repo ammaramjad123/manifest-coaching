@@ -198,16 +198,19 @@ function EntryList({ kind, wp, list, onChange, errors, currentAge }) {
         {list.items.map((it, idx) => {
           const e = errors[`${wp.key}.${kind}.${it.id}`] || {};
           return (
-            <div key={it.id} className="rounded-xl bg-white border border-gray-200 p-3 sm:p-4">
-              <div className="flex items-start gap-2">
-                <div className="flex-1 min-w-0">
-                  <span className="block text-xs font-semibold text-gray-600 mb-1">When</span>
-                  <div className="flex gap-2">
+            <div key={it.id} className="relative rounded-xl bg-white border border-gray-200 p-3 sm:p-4">
+              <button type="button" onClick={() => remove(it.id)} className="absolute top-0.5 right-0.5 p-2 text-gray-400 hover:text-red-500" aria-label={`Remove ${k.label} ${idx + 1}`}>
+                <X className="w-5 h-5" />
+              </button>
+              <div>
+                <div className="min-w-0">
+                  <span className="block text-xs font-semibold text-gray-600 mb-1 pr-8">When</span>
+                  <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-2">
                     <select
                       aria-label="Age, grade or year"
                       value={it.when || 'age'}
                       onChange={(ev) => update(it.id, { when: ev.target.value, val: '' })}
-                      className={`${inputClass} border-gray-300 focus:border-[#c09050] px-2 py-2 w-[92px] shrink-0`}
+                      className={`${inputClass} border-gray-300 focus:border-[#c09050] px-2 py-2`}
                     >
                       <option value="age">Age</option>
                       {grades.length > 0 && <option value="grade">Grade</option>}
@@ -219,7 +222,7 @@ function EntryList({ kind, wp, list, onChange, errors, currentAge }) {
                         aria-label="Grade"
                         value={it.val ?? ''}
                         onChange={(ev) => update(it.id, { val: ev.target.value })}
-                        className={`${inputClass} ${border(e.age)} px-2 py-2 min-w-0 flex-1`}
+                        className={`${inputClass} ${border(e.age)} px-2 py-2 min-w-0`}
                       >
                         <option value="">Choose a grade</option>
                         {grades.map((g) => <option key={g.label} value={g.label}>{g.label}</option>)}
@@ -233,14 +236,11 @@ function EntryList({ kind, wp, list, onChange, errors, currentAge }) {
                         value={it.val ?? it.age ?? ''}
                         placeholder={(it.when || 'age') === 'year' ? `e.g. ${birthYear + Math.round((wp.from + wp.to) / 2)}` : `${wp.from} to ${wp.to}`}
                         onChange={(ev) => update(it.id, { val: ev.target.value === '' ? '' : Number(ev.target.value) })}
-                        className={`${inputClass} ${border(e.age)} px-3 py-2 min-w-0 flex-1`}
+                        className={`${inputClass} ${border(e.age)} px-3 py-2 min-w-0`}
                       />
                     )}
                   </div>
                 </div>
-                <button type="button" onClick={() => remove(it.id)} className="mt-6 p-2 text-gray-400 hover:text-red-500" aria-label={`Remove ${k.label} ${idx + 1}`}>
-                  <X className="w-5 h-5" />
-                </button>
               </div>
               <div className="mt-3">
                 <label className="block text-xs font-semibold text-gray-600 mb-1" htmlFor={`text-${it.id}`}>A few words</label>
