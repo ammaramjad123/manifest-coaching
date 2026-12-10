@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle, AlertCircle, Lock, ChevronDown, Send, Plus, X, Download } from 'lucide-react';
 import FlightPathChart from '../components/FlightPathChart';
 import { downloadChart } from '../components/chartDownload';
-import { ENDPOINT, SERVICES, KINDS, KIND_ORDER, ENTRY_HINT, WAYPOINT_INTRO, NEEDS_QUESTION, ZOOM, TRI, TRI_INTRO, waypointsForAge } from '../config/flightLog';
+import { ENDPOINT, SERVICES, KINDS, KIND_ORDER, ENTRY_HINT, WAYPOINT_INTRO, NEEDS_QUESTION, ZOOM, TRI, TRI_INTRO, GRADES, entryAge, entryLabel, waypointsForAge } from '../config/flightLog';
 
 const DRAFT_KEY = 'manifest-flight-log-draft-v3';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -176,11 +176,13 @@ function StrengthPicker({ kind, value, onChange }) {
   );
 }
 
-function EntryList({ kind, wp, list, onChange, errors }) {
+function EntryList({ kind, wp, list, onChange, errors, currentAge }) {
   const k = KINDS[kind];
   const setItems = (items) => onChange({ ...list, items, flag: items.length ? '' : list.flag });
   const update = (id, patch) => setItems(list.items.map((it) => (it.id === id ? { ...it, ...patch } : it)));
-  const add = () => setItems([...list.items, { id: newId(), age: '', text: '', strength: kind === 'clear' ? 0 : 3 }]);
+  const add = () => setItems([...list.items, { id: newId(), when: 'age', val: '', text: '', strength: kind === 'clear' ? 0 : 3 }]);
+  const grades = GRADES.filter((g) => g.age >= wp.from && g.age <= wp.to);
+  const birthYear = new Date().getFullYear() - Number(currentAge || 0);
   const remove = (id) => setItems(list.items.filter((it) => it.id !== id));
   const accent = { tail: 'border-[#c09050]/30 bg-[#fbf5ea]', clear: 'border-sky-200 bg-sky-50/60', storm: 'border-gray-200 bg-gray-50' }[kind];
 
@@ -198,35 +200,59 @@ function EntryList({ kind, wp, list, onChange, errors }) {
           return (
             <div key={it.id} className="rounded-xl bg-white border border-gray-200 p-3 sm:p-4">
               <div className="flex items-start gap-2">
-                <div className="w-20 shrink-0">
-                  <label className="block text-xs font-semibold text-gray-600 mb-1" htmlFor={`age-${it.id}`}>Age</label>
-                  <input
-                    id={`age-${it.id}`}
-                    type="number"
-                    inputMode="numeric"
-                    min={wp.from}
-                    max={wp.to}
-                    value={it.age}
-                    placeholder={`${wp.from}`}
-                    onChange={(ev) => update(it.id, { age: ev.target.value === '' ? '' : Number(ev.target.value) })}
-                    className={`${inputClass} ${border(e.age)} px-3 py-2`}
-                  />
-                </div>
                 <div className="flex-1 min-w-0">
-                  <label className="block text-xs font-semibold text-gray-600 mb-1" htmlFor={`text-${it.id}`}>A few words</label>
-                  <input
-                    id={`text-${it.id}`}
-                    type="text"
-                    maxLength={200}
-                    value={it.text}
-                    placeholder={{ tail: 'e.g. Summers with my aunt', clear: 'e.g. Settled routine at my first job', storm: 'e.g. Parents separated' }[kind]}
-                    onChange={(ev) => update(it.id, { text: ev.target.value })}
-                    className={`${inputClass} ${border(e.text)} px-3 py-2`}
-                  />
+                  <span className="block text-xs font-semibold text-gray-600 mb-1">When</span>
+                  <div className="flex gap-2">
+                    <select
+                      aria-label="Age, grade or year"
+                      value={it.when || 'age'}
+                      onChange={(ev) => update(it.id, { when: ev.target.value, val: '' })}
+                      className={`${inputClass} border-gray-300 focus:border-[#c09050] px-2 py-2 w-[92px] shrink-0`}
+                    >
+                      <option value="age">Age</option>
+                      {grades.length > 0 && <option value="grade">Grade</option>}
+                      <option value="year">Year</option>
+                    </select>
+                    {(it.when || 'age') === 'grade' ? (
+                      <select
+                        id={`when-${it.id}`}
+                        aria-label="Grade"
+                        value={it.val ?? ''}
+                        onChange={(ev) => update(it.id, { val: ev.target.value })}
+                        className={`${inputClass} ${border(e.age)} px-2 py-2 min-w-0 flex-1`}
+                      >
+                        <option value="">Choose a grade</option>
+                        {grades.map((g) => <option key={g.label} value={g.label}>{g.label}</option>)}
+                      </select>
+                    ) : (
+                      <input
+                        id={`when-${it.id}`}
+                        aria-label={(it.when || 'age') === 'year' ? 'Year' : 'Age'}
+                        type="number"
+                        inputMode="numeric"
+                        value={it.val ?? it.age ?? ''}
+                        placeholder={(it.when || 'age') === 'year' ? `e.g. ${birthYear + Math.round((wp.from + wp.to) / 2)}` : `${wp.from} to ${wp.to}`}
+                        onChange={(ev) => update(it.id, { val: ev.target.value === '' ? '' : Number(ev.target.value) })}
+                        className={`${inputClass} ${border(e.age)} px-3 py-2 min-w-0 flex-1`}
+                      />
+                    )}
+                  </div>
                 </div>
                 <button type="button" onClick={() => remove(it.id)} className="mt-6 p-2 text-gray-400 hover:text-red-500" aria-label={`Remove ${k.label} ${idx + 1}`}>
                   <X className="w-5 h-5" />
                 </button>
+              </div>
+              <div className="mt-3">
+                <label className="block text-xs font-semibold text-gray-600 mb-1" htmlFor={`text-${it.id}`}>A few words</label>
+                <input
+                  id={`text-${it.id}`}
+                  type="text"
+                  maxLength={200}
+                  value={it.text}
+                  placeholder={{ tail: 'e.g. Summers with my aunt', clear: 'e.g. Settled routine at my first job', storm: 'e.g. Parents separated' }[kind]}
+                  onChange={(ev) => update(it.id, { text: ev.target.value })}
+                  className={`${inputClass} ${border(e.text)} px-3 py-2`}
+                />
               </div>
               {k.strength && (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -301,12 +327,13 @@ export default function FlightLogPage() {
       wps.flatMap((w) =>
         KIND_ORDER.flatMap((kind) =>
           wpData(w.key)[kind].items
-            .filter((it) => it.age !== '' && it.age >= w.from && it.age <= w.to)
-            .map((it) => ({ ...it, kind })),
+            .map((it) => ({ ...it, kind, age: entryAge(it, a.age, w) }))
+            .filter((it) => it.age != null && it.age >= w.from && it.age <= w.to)
+            .map((it) => ({ ...it, label: entryLabel(it, it.age) })),
         ),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [a.wp, wps],
+    [a.wp, a.age, wps],
   );
   const clouds = wps.filter((w) => KIND_ORDER.some((k) => wpData(w.key)[k].flag === 'cloud')).map((w) => w.key);
 
@@ -361,7 +388,14 @@ export default function FlightLogPage() {
         if (!list.items.length && !list.flag) errs[`${w.key}.${kind}`] = `Add at least one, or choose Nothing to add${KINDS[kind].cloud ? ' or Cloud Cover' : ''}.`;
         list.items.forEach((it) => {
           const e = {};
-          if (it.age === '' || it.age < w.from || it.age > w.to) e.age = `Age should be between ${w.from} and ${w.to}.`;
+          const when = it.when || 'age';
+          const age = entryAge(it, a.age, w);
+          if (age == null) e.age = when === 'grade' ? 'Choose a grade.' : when === 'year' ? 'Add the year, like 1998.' : 'Add the age.';
+          else if (age < w.from || age > w.to) {
+            e.age = when === 'year'
+              ? `${it.val} would be about age ${age}. This stage covers ages ${w.from} to ${w.to}.`
+              : `Age should be between ${w.from} and ${w.to}.`;
+          }
           if (!it.text.trim()) e.text = 'Add a few words, or remove this one.';
           if (e.age || e.text) errs[`${w.key}.${kind}.${it.id}`] = e;
         });
@@ -413,7 +447,13 @@ export default function FlightLogPage() {
         age: Number(a.age),
         waypoints: wps.map((w) => {
           const d = wpData(w.key);
-          const pick = (l) => ({ flag: l.flag, items: l.items.map(({ age, text, strength }) => ({ age, text: text.trim(), strength })) });
+          const pick = (l) => ({
+            flag: l.flag,
+            items: l.items.map((it) => {
+              const age = entryAge(it, a.age, w);
+              return { age, when: it.when || 'age', label: entryLabel(it, age), text: it.text.trim(), strength: it.strength };
+            }),
+          });
           return { key: w.key, name: w.name, storm: pick(d.storm), tail: pick(d.tail), clear: pick(d.clear || emptyList()), needs: d.needs.trim() };
         }),
         website: honeypot,
@@ -568,7 +608,7 @@ export default function FlightLogPage() {
                       <p className="mt-2 text-gray-600">{WAYPOINT_INTRO}</p>
                       <div className="mt-6 space-y-5">
                         {KIND_ORDER.map((kind) => (
-                          <EntryList key={kind} kind={kind} wp={curWp} list={wpData(curWp.key)[kind]} onChange={(l) => setWp(curWp.key, { [kind]: l })} errors={errors} />
+                          <EntryList key={kind} kind={kind} wp={curWp} list={wpData(curWp.key)[kind]} onChange={(l) => setWp(curWp.key, { [kind]: l })} errors={errors} currentAge={a.age} />
                         ))}
                         <TextQuestion id={`needs-${curWp.key}`} label={`🔒 ${NEEDS_QUESTION}`} value={wpData(curWp.key).needs} onChange={(v) => setWp(curWp.key, { needs: v })} rows={4} />
                       </div>
