@@ -9,15 +9,23 @@ export const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw7TUX_uS4NTXS-
 
 export const SERVICES = ['MANIFEST Coaching', 'MANIFEST Intensive', 'bARTer Balance', 'Other'];
 
-// Life stages. "to" of the last one is replaced by the client's current age.
+// Life stages (Ayana, 11 Dec 2026: same age groups for both assessments).
+// "to" of the last one is replaced by the client's current age.
+// Keep in step with Schema.gs in the Apps Script projects.
 export const WAYPOINTS = [
   { key: 'a', letter: 'A', name: 'Departure', emoji: '🛫', from: 0, to: 12, range: 'Formative Years: Conception to 12' },
-  { key: 'b', letter: 'B', name: 'Identity Shift', emoji: '⚡', from: 13, to: 18, range: 'Ages 13 to 18' },
-  { key: 'c', letter: 'C', name: 'Emerging Adult', emoji: '⚡', from: 19, to: 29, range: 'Ages 19 to 29' },
-  { key: 'd', letter: 'D', name: 'Power Years', emoji: '🛸', from: 30, to: 40, range: 'Ages 30 to 40' },
-  { key: 'e', letter: 'E', name: 'Wisdom & Transition', emoji: '🛸', from: 41, to: 60, range: 'Ages 41 to 60' },
-  { key: 'f', letter: 'F', name: 'The Vantage Point', emoji: '🛸', from: 61, to: 110, range: 'Ages 61 and up' },
+  { key: 'b', letter: 'B', name: 'Identity Shift', emoji: '⚡', from: 13, to: 19, range: 'Ages 13 to 19' },
+  { key: 'c', letter: 'C', name: 'Emerging Adult', emoji: '⚡', from: 20, to: 29, range: 'Ages 20 to 29' },
+  { key: 'd', letter: 'D', name: 'Power Years', emoji: '🛸', from: 30, to: 39, range: 'Ages 30 to 39' },
+  { key: 'e', letter: 'E', name: 'Wisdom & Transition', emoji: '🛸', from: 40, to: 49, range: 'Ages 40 to 49' },
+  { key: 'f', letter: 'F', name: 'Cruising Altitude', emoji: '🛸', from: 50, to: 59, range: 'Ages 50 to 59' },
+  { key: 'g', letter: 'G', name: 'The Vantage Point', emoji: '🛸', from: 60, to: 110, range: 'Ages 60 and up' },
 ];
+
+/** The stage an age belongs to, or undefined. */
+export function stageForAge(age) {
+  return WAYPOINTS.find((w) => age >= w.from && age <= w.to);
+}
 
 export const WAYPOINT_INTRO =
   'Include what you know, believe, recall, or were told. Think back to this season of your life. Consider the experiences and meaningful moments that stand out to you.';
