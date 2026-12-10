@@ -31,7 +31,7 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
   const narrow = W < 520;
   const H = compact ? Math.round(Math.min(300, Math.max(220, W * 0.55))) : Math.round(Math.min(420, Math.max(280, W * 0.5)));
   const L = 18;
-  const R = 34;
+  const R = 40;
   const T = 30;
   const B = narrow ? 44 : 52;
   const n = Math.max(1, waypoints.length);
@@ -157,6 +157,7 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
         <g transform={`translate(${end.x - 4},${end.y - 14}) rotate(45 12 12)`}>
           <path d={PLANE_D} fill="#111" stroke="#111" strokeWidth="1.2" strokeLinejoin="round" />
         </g>
+        <text x={end.x + 8} y={end.y + 24} textAnchor="middle" fontSize="10" fontWeight="700" fill="#111" letterSpacing="0.5">TODAY</text>
 
         {!pts.length && (
           <text x={W / 2} y={mid - 16} textAnchor="middle" fontSize="13" fill="#9ca3af">
