@@ -98,6 +98,44 @@ export const TRI = [
   },
 ];
 
+// "When" can be an age, a school grade or a calendar year. Grades map to their usual age.
+export const GRADES = [
+  { label: 'Pre-K', age: 4 },
+  { label: 'Kindergarten', age: 5 },
+  ...['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'].map((g, i) => ({ label: `${g} grade`, age: 6 + i })),
+  ...['1st', '2nd', '3rd', '4th'].map((y, i) => ({ label: `College, ${y} year`, age: 18 + i })),
+];
+
+/** Approximate age for an entry, from its age, grade or year. Returns null when not set. */
+export function entryAge(it, currentAge, stage) {
+  const when = it.when || 'age';
+  const val = it.val ?? it.age;
+  if (val === '' || val == null) return null;
+  let age;
+  if (when === 'grade') age = GRADES.find((g) => g.label === val)?.age ?? null;
+  else if (when === 'year') {
+    const y = Number(val);
+    if (!Number.isInteger(y) || y < 1900) return null;
+    age = y - (new Date().getFullYear() - Number(currentAge));
+  } else age = Number(val);
+  if (age == null || !Number.isFinite(age)) return null;
+  // A year is only accurate to about one year either way, so allow one year of slack at a stage's edges.
+  if (when === 'year' && stage) {
+    if (age === stage.from - 1) age = stage.from;
+    if (age === stage.to + 1) age = stage.to;
+  }
+  return age;
+}
+
+/** How the entry's time is shown to Ayana: "Age 8", "3rd grade (about age 8)", "1998 (about age 10)". */
+export function entryLabel(it, age) {
+  const when = it.when || 'age';
+  const val = it.val ?? it.age;
+  if (when === 'grade') return `${val} (about age ${age})`;
+  if (when === 'year') return `${val} (about age ${age})`;
+  return `Age ${age}`;
+}
+
 /** The life stages that apply to someone of this age, with the last one ending at today. */
 export function waypointsForAge(age) {
   const a = Number(age);
