@@ -152,7 +152,7 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
               <circle cx={p.x} cy={p.y} r="16" fill="transparent" />
               {isSel && <circle cx={p.x} cy={p.y} r="12" fill="none" stroke={color} strokeWidth="2" opacity="0.5" />}
               <circle cx={p.x} cy={p.y} r={isSel ? 8 : 6.5} fill={color} stroke="#fff" strokeWidth="2" />
-              <title>{`Age ${p.age}: ${p.text}`}</title>
+              <title>{`${p.label || `Age ${p.age}`}: ${p.text}`}</title>
             </g>
           );
         })}
@@ -175,7 +175,7 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
           {sel ? (
             <span>
               <b className={{ tail: 'text-[#a0742f]', clear: 'text-sky-700', storm: 'text-gray-700' }[sel.kind]}>
-                {NAMES[sel.kind]} · age {sel.age}{sel.kind === 'clear' ? '' : ` · strength ${Math.abs(sel.v)}/5`}
+                {NAMES[sel.kind]} · {sel.label || `age ${sel.age}`}{sel.kind === 'clear' ? '' : ` · strength ${Math.abs(sel.v)}/5`}
               </b>
               <br />
               {sel.text}
