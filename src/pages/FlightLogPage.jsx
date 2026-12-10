@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle, AlertCircle, Lock, ChevronDown, Send, Plus, X, Download } from 'lucide-react';
 import FlightPathChart from '../components/FlightPathChart';
 import { downloadChart } from '../components/chartDownload';
-import { ENDPOINT, SERVICES, KINDS, KIND_ORDER, ENTRY_HINT, WAYPOINT_INTRO, NEEDS_QUESTION, ZOOM, TRI, TRI_INTRO, GRADES, entryAge, entryLabel, waypointsForAge } from '../config/flightLog';
+import { ENDPOINT, SERVICES, KINDS, KIND_ORDER, ENTRY_HINT, WAYPOINT_INTRO, NEEDS_QUESTION, ZOOM, TRI, TRI_INTRO, GRADES, entryAge, entryLabel, waypointsForAge, stageForAge } from '../config/flightLog';
 
 const DRAFT_KEY = 'manifest-flight-log-draft-v3';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,9 +15,33 @@ const emptyList = () => ({ items: [], flag: '' });
 const emptyWp = () => ({ storm: emptyList(), tail: emptyList(), clear: emptyList(), needs: '' });
 const newId = () => Math.random().toString(36).slice(2, 9);
 
+// Drafts saved before the age groups changed (11 Dec 2026): move each entry into the stage its age now falls in.
+const STAGES_VERSION = 2;
+function migrateDraft(d) {
+  if (!d?.a?.wp || d.stages === STAGES_VERSION) return d;
+  const old = d.a.wp;
+  const wp = {};
+  Object.entries(old).forEach(([k, w]) => {
+    wp[k] = { ...emptyWp(), needs: w?.needs || '' };
+    KIND_ORDER.forEach((kind) => { wp[k][kind].flag = w?.[kind]?.flag || ''; });
+  });
+  Object.entries(old).forEach(([k, w]) =>
+    KIND_ORDER.forEach((kind) =>
+      (w?.[kind]?.items || []).forEach((it) => {
+        const age = entryAge(it, d.a.age);
+        const to = (age != null && stageForAge(age)?.key) || k;
+        wp[to] ||= emptyWp();
+        wp[to][kind].items.push(it);
+        wp[to][kind].flag = '';
+      }),
+    ),
+  );
+  return { ...d, stages: STAGES_VERSION, a: { ...d.a, wp } };
+}
+
 function loadDraft() {
   try {
-    return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    return migrateDraft(JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'));
   } catch {
     return null;
   }
@@ -340,7 +364,7 @@ export default function FlightLogPage() {
   useEffect(() => {
     if (status === 'done') return;
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ a, step }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ a, step, stages: STAGES_VERSION }));
     } catch {
       /* storage unavailable: the form still works, it just won't resume */
     }
