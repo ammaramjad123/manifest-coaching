@@ -58,7 +58,7 @@ export const KINDS = {
 };
 
 export const ENTRY_HINT =
-  'Add your approximate age and a few words for each one. Brief reminders are enough.';
+  'For each one, add your approximate age, grade, or year and a few words. Brief reminders are enough.';
 
 export const NEEDS_QUESTION =
   'Looking back at this season of your life, what support, changes, or boundaries did you need most to feel safe, supported, and steady?';
