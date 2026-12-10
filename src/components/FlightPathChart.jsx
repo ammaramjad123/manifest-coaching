@@ -7,6 +7,9 @@ import { forwardRef, useEffect, useRef, useState } from 'react';
 
 const GOLD = '#c09050';
 const STORM = '#4b5563';
+const CLEAR = '#38a3d6';
+const COLORS = { tail: GOLD, clear: CLEAR, storm: STORM };
+const NAMES = { tail: '💨 Tailwind', clear: '☀️ Clear Skies', storm: '⛈️ Storm Cell' };
 const PLANE_D =
   'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z';
 const PIN_D = 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0';
@@ -50,7 +53,7 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
 
   const pts = entries
     .filter((e) => Number.isFinite(Number(e.age)) && e.age !== '' && (e.text || '').trim())
-    .map((e) => ({ ...e, v: (e.kind === 'tail' ? 1 : -1) * (Number(e.strength) || 3) }))
+    .map((e) => ({ ...e, v: e.kind === 'clear' ? 0 : (e.kind === 'tail' ? 1 : -1) * (Number(e.strength) || 3) }))
     .sort((a, b) => a.age - b.age);
   // Nudge points that share an age so they don't sit on top of each other.
   let lastX = -Infinity;
@@ -117,6 +120,7 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
 
         <text x={L + 6} y={T + 8} fontSize="11" fontWeight="700" fill={GOLD}>💨 TAILWINDS</text>
         <text x={L + 6} y={H - B - 4} fontSize="11" fontWeight="700" fill={STORM}>⛈️ STORM CELLS</text>
+        <text x={L + band * n - 6} y={mid - 7} textAnchor="end" fontSize="10" fontWeight="700" fill={CLEAR}>☀️ CLEAR SKIES</text>
 
         <line x1={L} x2={L + band * n} y1={mid} y2={mid} stroke="#9ca3af" strokeWidth="1" strokeDasharray="6 5" />
 
@@ -142,7 +146,7 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
 
         {pts.map((p) => {
           const isSel = p.id === selected;
-          const color = p.kind === 'tail' ? GOLD : STORM;
+          const color = COLORS[p.kind] || STORM;
           return (
             <g key={p.id} onClick={() => setSelected(isSel ? null : p.id)} style={{ cursor: 'pointer' }}>
               <circle cx={p.x} cy={p.y} r="16" fill="transparent" />
@@ -170,8 +174,8 @@ const FlightPathChart = forwardRef(function FlightPathChart({ waypoints, entries
         <div className="mt-2 min-h-[44px] rounded-xl bg-gray-50 border border-gray-100 px-3 py-2 text-sm text-gray-700 font-[system-ui]">
           {sel ? (
             <span>
-              <b className={sel.kind === 'tail' ? 'text-[#a0742f]' : 'text-gray-700'}>
-                {sel.kind === 'tail' ? '💨 Tailwind' : '⛈️ Storm Cell'} · age {sel.age} · strength {Math.abs(sel.v)}/5
+              <b className={{ tail: 'text-[#a0742f]', clear: 'text-sky-700', storm: 'text-gray-700' }[sel.kind]}>
+                {NAMES[sel.kind]} · age {sel.age}{sel.kind === 'clear' ? '' : ` · strength ${Math.abs(sel.v)}/5`}
               </b>
               <br />
               {sel.text}
