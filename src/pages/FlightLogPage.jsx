@@ -301,8 +301,28 @@ export default function FlightLogPage() {
     }
   }, [a, step, status]);
 
-  const set = (key, val) => setA((s) => ({ ...s, [key]: val }));
-  const setWp = (key, patch) => setA((s) => ({ ...s, wp: { ...s.wp, [key]: { ...(s.wp[key] || emptyWp()), ...patch } } }));
+  // Editing a field clears its error message, so fixed answers never stay red.
+  const clearErrors = (test) =>
+    setErrors((e) => {
+      const keys = Object.keys(e).filter(test);
+      if (!keys.length) return e;
+      const n = { ...e };
+      keys.forEach((k) => delete n[k]);
+      return n;
+    });
+  const set = (key, val) => {
+    setA((s) => ({ ...s, [key]: val }));
+    clearErrors((k) => k === key);
+  };
+  const setWp = (key, patch) => {
+    setA((s) => ({ ...s, wp: { ...s.wp, [key]: { ...(s.wp[key] || emptyWp()), ...patch } } }));
+    Object.keys(patch).forEach((kind) => clearErrors((k) => k === `${key}.${kind}` || k.startsWith(`${key}.${kind}.`)));
+  };
+
+  // If the client lowers their age after moving ahead, keep the step inside the route.
+  useEffect(() => {
+    if (step > steps.length - 1) setStep(steps.length - 1);
+  }, [step, steps.length]);
   const scrollTop = () => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const errorsFor = (name) => {
