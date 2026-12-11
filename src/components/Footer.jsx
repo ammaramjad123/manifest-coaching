@@ -33,10 +33,10 @@ export default function Footer() {
   ];
 
   const services = [
-    { name: "Clinical Therapy", href: "/services" },
-    { name: "Transformational Coaching", href: "/services" },
-    { name: "Professional Training", href: "/services" },
-    { name: "Immigration Evaluations", href: "/services" }
+    { name: "Clinical Therapy", href: "/specialties/process" },
+    { name: "Transformational Coaching", href: "/specialties/life-coaching" },
+    { name: "Professional Training", href: "/specialties/partnership" },
+    { name: "Immigration Evaluations", href: "/specialties/partnership" }
   ];
 
   const resources = [
@@ -46,19 +46,18 @@ export default function Footer() {
     { name: "Testimonials", href: "/#testimonials" }
   ];
 
+  // Same items as the Specialties menu at the top of the site (Ayana's condensed list).
   const specialties = [
-    { name: "Accelerated Resolution Therapy (ART)", href: "/specialties/art" },
-    { name: "DBT", href: "/specialties/dbt" },
-    { name: "ACT", href: "/specialties/act" },
-    { name: "Anxiety & Depression", href: "/specialties/process" },
-    { name: "Trauma & PTSD", href: "/specialties/trauma-ptsd" },
-    { name: "Women's Issues", href: "/specialties/women-issues" },
-    { name: "Life Coaching", href: "/specialties/life-coaching" },
-    { name: "Inclusive & Affirming Care", href: "/specialties/inclusive-affirming-care" },
-    { name: "SĀF-T", href: "/specialties/safety-sensation" },
+    { name: "The Process", href: "/specialties/process" },
+    { name: "The Pivot", href: "/specialties/life-coaching" },
+    { name: "The Partnership", href: "/specialties/partnership" },
     { name: "bARTer Balance", href: "/specialties/barter-balance" },
-    { name: "Immigration Evaluations & Training", href: "/specialties/partnership" },
-    { name: "The MANIFEST Method", href: "/specialties/manifest-method" }
+    { name: "The MANIFEST Method", href: "/specialties/manifest-method" },
+    { name: "ACT", href: "/specialties/act" },
+    { name: "DBT", href: "/specialties/dbt" },
+    { name: "ART®", href: "/specialties/art" },
+    { name: "Inclusive & Affirming", href: "/specialties/inclusive-affirming-care" },
+    { name: "SĀF-T", href: "/specialties/safety-sensation" }
   ];
 
   return (
