@@ -474,7 +474,7 @@ export default function HeartbeatPage() {
         )}
       </div>
       <div className={foldable && !chartOpen ? 'hidden lg:block' : ''}>
-        <EKGChart ref={chartRef} waypoints={wps} entries={entries} clouds={clouds} compact={cur.startsWith('wp:')} />
+        <EKGChart ref={chartRef} waypoints={wps} entries={entries} clouds={clouds} compact={cur.startsWith('wp:')} name={a.name} />
       </div>
     </div>
   );
