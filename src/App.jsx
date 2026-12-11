@@ -31,7 +31,6 @@ import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
 import PrivacyPage from './pages/PrivacyPage';
 import FlightLogPage from './pages/FlightLogPage';
-import HeartbeatPage from './pages/HeartbeatPage';
 
 function App() {
   return (
@@ -65,7 +64,6 @@ function App() {
           <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/flight-log" element={<FlightLogPage />} />
-          <Route path="/heartbeat" element={<HeartbeatPage />} />
         </Routes>
       </main>
       <Footer />
