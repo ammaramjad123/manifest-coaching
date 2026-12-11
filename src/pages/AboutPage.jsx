@@ -15,7 +15,6 @@ import {
   CheckCircle,
   Quote,
   ChevronDown,
-  Flower2,
   Compass,
   Target,
   BookOpen,
@@ -23,8 +22,7 @@ import {
   Users,
   Star,
   ArrowRight,
-  Calendar,
-  Phone
+  Calendar
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -554,52 +552,6 @@ export default function AboutPage() {
               </div>
             </article>
           </div>
-        </div>
-      </section>
-
-     {/* ========== CTA SECTION ========== */}
-      <section className="py-16 md:py-20 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="relative bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-[#c09050]/10"
-          >
-            {/* Decorative elements */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-[#c09050]/5 rounded-full blur-2xl" />
-            <div className="absolute bottom-0 left-0 w-40 h-40 bg-[#c09050]/5 rounded-full blur-2xl" />
-            
-            <div className="relative z-10">
-              <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-[#c09050]/10 flex items-center justify-center">
-                <Flower2 className="w-8 h-8 text-[#c09050]" />
-              </div>
-              
-              <h2 className="text-3xl sm:text-4xl font-black text-black mb-4 font-[system-ui]">Ready to Begin Your Journey?</h2>
-              
-              <p className="text-black/70 text-lg mb-8 max-w-2xl mx-auto font-[system-ui]">
-                Schedule your free 15-minute consultation today. No pressure, just conversation.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a
-                  href="https://calendly.com/manifestcoachingllc/clarity-call"
-                  target="_blank"
-                  className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-black border-2 border-[#c09050] text-white font-bold hover:bg-[#c09050] hover:border-[#c09050] hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 font-[system-ui]"
-                >
-                  <Calendar className="w-5 h-5" />
-                  Book Free Consultation
-                </a>
-                <Link
-                  to="/contact"
-                  className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-transparent border-2 border-[#c09050] text-[#c09050] font-bold hover:bg-[#c09050] hover:text-white hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 font-[system-ui]"
-                >
-                  <Phone className="w-5 h-5" />
-                  Contact Me
-                </Link>
-              </div>
-            </div>
-          </motion.div>
         </div>
       </section>
     </div>
