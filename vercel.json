@@ -9,7 +9,7 @@
   ],
   "headers": [
     {
-      "source": "/flight-log",
+      "source": "/(flight-log|heartbeat)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
