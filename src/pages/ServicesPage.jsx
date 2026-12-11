@@ -1315,55 +1315,6 @@ export default function ServicesPage() {
           </motion.div>
         </div>
       </section>
-
-      {/* ========== FINAL CTA ========== */}
-      <section className="py-12 md:py-16 bg-gradient-to-br from-[#c09050]/5 via-white to-[#d4a84b]/5">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="relative bg-white rounded-3xl p-8 md:p-10 shadow-xl border border-[#c09050]/10"
-          >
-            {/* Decorative elements */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-[#c09050]/5 rounded-full blur-2xl" />
-            <div className="absolute bottom-0 left-0 w-40 h-40 bg-[#d4a84b]/5 rounded-full blur-2xl" />
-            
-            <div className="relative z-10">
-              <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-[#c09050]/10 flex items-center justify-center">
-                <Flower2 className="w-8 h-8 text-[#c09050]" />
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-black mb-4 font-[system-ui]">
-                Not Sure Which Path Is Right for You?
-              </h2>
-
-              <p className="text-gray-600 text-base md:text-lg mb-6 max-w-2xl mx-auto font-[system-ui]">
-                Take our assessment to discover whether you're in a season of Restoration or Expansion.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  to="/#assessment"
-                  className="group inline-flex items-center justify-center gap-2 px-6 md:px-8 py-3 md:py-4 rounded-full bg-black border-2 border-[#c09050] text-white font-bold transition-all duration-500 hover:bg-[#c09050] hover:border-[#c09050] hover:shadow-2xl hover:-translate-y-1 font-[system-ui]"
-                >
-                  Take The Path Forward Assessment
-                  <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                
-                <a
-                  href="https://calendly.com/manifestcoachingllc/clarity-call"
-                  target="_blank"
-                  className="group inline-flex items-center justify-center gap-2 px-6 md:px-8 py-3 md:py-4 rounded-full border-2 border-[#c09050] text-[#c09050] font-bold hover:bg-[#c09050] hover:text-white hover:border-[#c09050] transition-all duration-300 font-[system-ui]"
-                >
-                  <Calendar className="w-4 h-4 md:w-5 md:h-5" />
-                  Book Free Consultation
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
     </div>
   );
 }
