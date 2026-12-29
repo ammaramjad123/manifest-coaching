@@ -47,7 +47,7 @@ export const upcomingTraining = {
 
       presenter: "The Peace Practice Presents",
       title: "ART — Accelerated Resolution Therapy",
-      flyerImage: "/new/art-flyer-2027-mar.jpg",   // full poster, shown in the flyer carousel
+      flyerImage: "/new/art-flyer-2027-smyrna.jpg",   // full poster, shown in the flyer carousel
       format: "3-Day Intensive Clinical Training",
       ceu: "20 CEU",
       whoFor: "Licensed mental health professionals including Social Workers, Psychologists, Counselors, Therapists, and more.",
@@ -68,7 +68,7 @@ export const upcomingTraining = {
         {
           active: true,
           when: "01/15/27 – 01/17/27 · 8:30am–5:00pm (Fri–Sun)",
-          where: "Acworth, GA",
+          where: "Smyrna, GA",
           cost: "$1,700",
           ctaText: "Reserve Your Spot",
           ctaLink: "https://acceleratedresolutiontherapy.com/reg/icat.php?course=Basic&inst=ayanamckanney",
